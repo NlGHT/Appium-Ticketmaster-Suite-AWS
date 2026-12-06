@@ -102,15 +102,17 @@ jobs:
           ARTIFACT_DIR="${{ steps.run-test.outputs.artifact-folder }}"
           echo "AWS Device Farm artifact folder: ${ARTIFACT_DIR:-<unset>}"
 
-          # The raw DevTools traces (trace.zip per test) are written by the devtools
-          # service (mode: 'trace') while the AWS Device Farm execution runs, and are
-          # surfaced through the allure reporter into the allure-results folder. AWS
-          # hands the resulting output back to the runner inside (nested) customer
-          # artifact archives, e.g.
+          # The raw DevTools traces (one per test, saved as <uuid>-attachment.zip) are
+          # written by the devtools service (mode: 'trace') while the AWS Device Farm
+          # execution runs, and are surfaced through the allure reporter into the
+          # allure-results folder. AWS hands the resulting output back to the runner
+          # inside (nested) customer artifact archives, e.g.
           #   <artifact-folder>/Google Pixel 10/Tests Suite/Tests/00004-Customer-Artifacts.zip
-          # which itself contains the Host_Machine_Files/.../allure-results/.../trace.zip
-          # tree. Unzip any nested archives and stage every discovered trace.zip into
-          # ./allure-results (preserving folder structure) before uploading to Pages.
+          # which itself contains the Host_Machine_Files/.../allure-results/<uuid>-attachment.zip
+          # tree. Unzip any nested archives and stage every discovered allure-results
+          # file (trace zips + allure result jsons) into ./allure-results (preserving
+          # file names) before adding per-test trace links, generating the Allure
+          # report and uploading the traces to Pages.
 
           rm -rf ./allure-results
           mkdir -p ./allure-results
@@ -128,7 +130,7 @@ jobs:
             if [ ! -d "${trace_dir}" ]; then
               continue
             fi
-            find "${trace_dir}" -type f -name 'trace.zip' -print0 2>/dev/null | while IFS= read -r -d '' trace; do
+            find "${trace_dir}" -type f -path '*/allure-results/*' -print0 2>/dev/null | while IFS= read -r -d '' trace; do
               rel="${trace#${trace_dir}/}"
               # strip the AWS host-machine prefix (e.g. Host_Machine_Files/<log-dir>/)
               # so the staged path is relative to the allure-results tree
@@ -139,14 +141,29 @@ jobs:
             done
           done
 
-      - name: Upload DevTools trace artifacts to GitHub Pages
+      - name: Add DevTools trace links to Allure results
+        run: node scripts/add-trace-links.mjs
+
+      - name: Generate Allure report
+        run: npx allure generate ./allure-results -o allure-report
+
+      - name: Stage GitHub Pages content (DevTools traces + Allure report)
+        run: |
+          rm -rf /tmp/opencode/pages-content
+          mkdir -p /tmp/opencode/pages-content
+          find ./allure-results -maxdepth 1 -name '*.zip' -exec cp {} /tmp/opencode/pages-content/ +
+          cp -r ./allure-report /tmp/opencode/pages-content/report
+
+      - name: Upload DevTools traces and Allure report to GitHub Pages
         if: always() # This ensures the traces are deployed even if the Test Run Fails
         uses: actions/upload-pages-artifact@v3
         with:
-          # The raw DevTools traces (trace.zip per test) are staged into ./allure-results
-          # here - upload that folder so the raw trace files get hosted and can be
-          # replayed via https://trace.webdriver.io/?trace=<github pages trace url>
-          path: ./allure-results
+          # The raw DevTools traces (<uuid>-attachment.zip per test) are staged into
+          # ./allure-results and the Allure report is generated into ./allure-report;
+          # upload the combined content so the raw trace files sit at the Pages site
+          # root (replayable via https://trace.webdriver.io/?trace=<github pages trace
+          # url>) and the Allure report lives in /report/
+          path: /tmp/opencode/pages-content
           if-no-files-found: warn
 
       - name: Deploy DevTools trace artifacts to GitHub Pages
