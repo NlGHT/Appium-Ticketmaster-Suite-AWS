@@ -24,8 +24,10 @@ env:
     # shell: bash
 
 permissions:
+  actions: read
   id-token: write
   contents: read
+  pages: write
 
 jobs:
   oidc_debug_test:
@@ -61,7 +63,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6 # More information on this action can be found below in the 'AWS Credentials' section
         with:
-          role-to-assume: arn:aws:iam::906915241638:role/TicketmasterAppiumRepo
+          role-to-assume: arn:aws:iam::906915241638:role/PublicAppiumTicketmasterRepo
           aws-region: us-west-2
       - name: Schedule Device Farm Automated Test
         id: run-test
@@ -89,3 +91,22 @@ jobs:
         with:
           name: AutomatedTestOutputFiles
           path: ${{ steps.run-test.outputs.artifact-folder }}
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload DevTools trace artifacts to GitHub Pages
+        if: always() # This ensures the traces are deployed even if the Test Run Fails
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ steps.run-test.outputs.artifact-folder }}
+          if-no-files-found: warn
+
+      - name: Deploy DevTools trace artifacts to GitHub Pages
+        id: deployment
+        if: always() # This ensures the traces are deployed even if the Test Run Fails
+        uses: actions/deploy-pages@v4
+        with:
+          environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
