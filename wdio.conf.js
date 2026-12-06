@@ -125,13 +125,6 @@ exports.config = {
 				video: 'retain-on-failure',
 				emitArtifactsManifest: true,
 				captureAssertions: true,
-				// Write the DevTools traces into the same base directory that the
-				// other test outputs (wdio-reports, and previously allure-results)
-				// are written to via $DEVICEFARM_LOG_DIR, so the AWS Device Farm
-				// execution hands the raw trace.zip back to the runner inside the
-				// customer artifact archive, e.g.
-				//   Host_Machine_Files/$DEVICEFARM_LOG_DIR/test-results/<test>/trace.zip
-				outputDir: `${process.env.DEVICEFARM_LOG_DIR || './'}`,
 			},
 		],
 		'appium',
@@ -164,13 +157,15 @@ exports.config = {
 		['json', {
 			outputDir: `${process.env.DEVICEFARM_LOG_DIR || '.'}/wdio-reports`,
 		}],
-		// [
-		// 	'allure',
-		// 	{
-		// 		outputDir: `${process.env.DEVICEFARM_LOG_DIR || '.'}/allure-results`,
-		// 		addConsoleLogs: true,
-		// 	},
-		// ],
+		[
+			'allure',
+			{
+				outputDir: `${process.env.DEVICEFARM_LOG_DIR || '.'}/allure-results`,
+				addConsoleLogs: true,
+				disableWebdriverStepsReporting: true,
+				disableWebdriverScreenshotsReporting: true
+			},
+		],
 	],
 
 	// Options to be passed to Mocha.
