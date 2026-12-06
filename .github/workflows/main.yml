@@ -151,7 +151,7 @@ jobs:
         run: |
           rm -rf /tmp/opencode/pages-content
           mkdir -p /tmp/opencode/pages-content
-          find ./allure-results -maxdepth 1 -name '*.zip' -exec cp {} /tmp/opencode/pages-content/ +
+          find ./allure-results -maxdepth 1 -name '*.zip' -exec cp {} /tmp/opencode/pages-content/ \;
           cp -r ./allure-report /tmp/opencode/pages-content/report
 
       - name: Upload DevTools traces and Allure report to GitHub Pages
