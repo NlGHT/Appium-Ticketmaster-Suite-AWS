@@ -25,8 +25,8 @@ exports.config = {
 		// onboarding must run before the home specs because the home specs
 		// assume the first run onboarding flow has already completed
 		'./src/tests/onboarding.test.js',
-		// './src/tests/home.test.js',
-		// './src/tests/account.test.js'
+		'./src/tests/home.test.js',
+		'./src/tests/account.test.js'
 	],
 	// Patterns to exclude.
 	exclude: [
