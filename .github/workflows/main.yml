@@ -94,6 +94,7 @@ jobs:
           path: ${{ steps.run-test.outputs.artifact-folder }}
 
       - name: Setup GitHub Pages
+        if: always() # Run even if the Device Farm test step failed (test failures are expected)
         uses: actions/configure-pages@v5
 
       - name: Extract DevTools traces from AWS Device Farm artifacts
@@ -142,12 +143,15 @@ jobs:
           done
 
       - name: Add DevTools trace links to Allure results
+        if: always() # Run even if the Device Farm test step failed (test failures are expected)
         run: node scripts/add-trace-links.mjs
 
       - name: Generate Allure report
+        if: always() # Run even if the Device Farm test step failed (test failures are expected)
         run: npx allure generate ./allure-results -o allure-report
 
       - name: Stage GitHub Pages content (DevTools traces + Allure report)
+        if: always() # Run even if the Device Farm test step failed (test failures are expected)
         run: |
           rm -rf /tmp/opencode/pages-content
           mkdir -p /tmp/opencode/pages-content
