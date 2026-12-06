@@ -151,14 +151,19 @@ exports.config = {
 	// Test reporter for stdout.
 	// The only one supported by default is 'dot'
 	// see also: https://webdriver.io/docs/dot-reporter
+	// NOTE: the allure reporter is temporarily ditched for now - the raw DevTools
+	// traces written by the devtools service (mode: 'trace') are the source of truth.
 	reporters: [
-		['allure', {
-			outputDir: `${process.env.DEVICEFARM_LOG_DIR || '.'}/allure-results`,
-			addConsoleLogs: true,
-		}],
 		['json', {
 			outputDir: `${process.env.DEVICEFARM_LOG_DIR || '.'}/wdio-reports`,
 		}],
+		// [
+		// 	'allure',
+		// 	{
+		// 		outputDir: `${process.env.DEVICEFARM_LOG_DIR || '.'}/allure-results`,
+		// 		addConsoleLogs: true,
+		// 	},
+		// ],
 	],
 
 	// Options to be passed to Mocha.

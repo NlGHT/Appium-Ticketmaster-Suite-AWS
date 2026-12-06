@@ -96,11 +96,53 @@ jobs:
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Extract DevTools traces from AWS Device Farm artifacts
+        if: always() # This ensures the traces are extracted even if the Test Run Fails
+        run: |
+          ARTIFACT_DIR="${{ steps.run-test.outputs.artifact-folder }}"
+          echo "AWS Device Farm artifact folder: ${ARTIFACT_DIR:-<unset>}"
+
+          # The raw DevTools traces (trace.zip per test) are written by the devtools
+          # service (mode: 'trace') while the AWS Device Farm execution runs. AWS hands
+          # the resulting output back to the runner inside (nested) customer artifact
+          # archives, e.g.
+          #   <artifact-folder>/Google Pixel 10/Tests Suite/Tests/00004-Customer-Artifacts.zip
+          # which itself contains the Host_Machine_Files/.../test-results/.../trace.zip
+          # tree. Unzip any nested archives and stage every discovered trace.zip into
+          # ./test-results (preserving folder structure) before uploading to Pages.
+
+          rm -rf ./test-results
+          mkdir -p ./test-results
+          EXTRACT_DIR="${RUNNER_TEMP}/aws-device-farm-traces"
+          rm -rf "${EXTRACT_DIR}"
+          mkdir -p "${EXTRACT_DIR}"
+
+          if [ -n "${ARTIFACT_DIR:-}" ] && [ -d "${ARTIFACT_DIR:-}" ]; then
+            find "${ARTIFACT_DIR}" -type f -name '*.zip' -print0 | while IFS= read -r -d '' zip; do
+              unzip -o -q "${zip}" -d "${EXTRACT_DIR}"
+            done
+          fi
+
+          for trace_dir in "${ARTIFACT_DIR:-}" "${EXTRACT_DIR}"; do
+            if [ ! -d "${trace_dir}" ]; then
+              continue
+            fi
+            find "${trace_dir}" -type f -name 'trace.zip' -print0 2>/dev/null | while IFS= read -r -d '' trace; do
+              rel="${trace#${trace_dir}/}"
+              dest="./test-results/${rel}"
+              mkdir -p "$(dirname "${dest}")"
+              cp "${trace}" "${dest}"
+            done
+          done
+
       - name: Upload DevTools trace artifacts to GitHub Pages
         if: always() # This ensures the traces are deployed even if the Test Run Fails
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ steps.run-test.outputs.artifact-folder }}
+          # The raw DevTools traces (trace.zip per test) are staged into ./test-results
+          # here - upload that folder so the raw trace files get hosted and can be
+          # replayed via https://trace.webdriver.io/?trace=<github pages trace url>
+          path: ./test-results
           if-no-files-found: warn
 
       - name: Deploy DevTools trace artifacts to GitHub Pages
