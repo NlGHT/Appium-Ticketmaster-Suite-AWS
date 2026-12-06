@@ -1,0 +1,13 @@
+{
+  "platformName": "Android",
+  "appium:automationName": "UiAutomator2",
+  "appium:deviceName": "Android",
+  "appium:appPackage": "com.ticketmaster.mobile.android.na"
+}
+
+{
+  "platformName": "iOS",
+  "appium:automationName": "XCUITest",
+  "appium:deviceName": "iPhone",
+  "appium:appPackage": "au.com.ticketek.odp"
+}
