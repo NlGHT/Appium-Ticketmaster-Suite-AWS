@@ -43,8 +43,9 @@ jobs:
           audience: '${{ github.server_url }}/${{ github.repository }}'
   run-android-tests-remote:
     runs-on: ubuntu-latest
-    # outputs:
-      # maven_tests: ${{ steps.maven_tests.outcome }}
+    environment:
+      name: github-pages
+      url: https://nlght.github.io/Appium-Ticketmaster-Suite-AWS
 
     steps:
       - name: Checkout repo
@@ -107,6 +108,4 @@ jobs:
         if: always() # This ensures the traces are deployed even if the Test Run Fails
         uses: actions/deploy-pages@v4
         with:
-          environment:
-            name: github-pages
-            url: ${{ steps.deployment.outputs.page_url }}
+          artifact_name: github-pages
