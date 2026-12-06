@@ -19,7 +19,7 @@
     "zip": "zip -r TestsToUpload.zip src package.json package-lock.json .github .gitignore wdio.conf.js",
     "wdio": "wdio run ./wdio.conf.js",
     "show-report": "npx allure serve allure-results",
-    "show-trace": "show-trace test-results"
+    "show-trace": "show-trace allure-results"
   },
   "devDependencies": {
     "@wdio/devtools-service": "^11.3.0",

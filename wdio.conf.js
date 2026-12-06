@@ -151,12 +151,13 @@ exports.config = {
 	// Test reporter for stdout.
 	// The only one supported by default is 'dot'
 	// see also: https://webdriver.io/docs/dot-reporter
-	// NOTE: the allure reporter is temporarily ditched for now - the raw DevTools
-	// traces written by the devtools service (mode: 'trace') are the source of truth.
+	// NOTE: the raw DevTools traces (mode: 'trace') are surfaced through the
+	// allure reporter, which writes the trace.zips into the allure-results folder
+	// via $DEVICEFARM_LOG_DIR - that folder is the source of truth that gets handed
+	// back through the AWS Device Farm customer artifacts, and the resulting zips
+	// are what we host via GitHub Pages and replay via
+	// https://trace.webdriver.io/?trace=<pages-trace-url>
 	reporters: [
-		['json', {
-			outputDir: `${process.env.DEVICEFARM_LOG_DIR || '.'}/wdio-reports`,
-		}],
 		[
 			'allure',
 			{
