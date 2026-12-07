@@ -5,10 +5,10 @@ class HomePage {
 		return new Promise((resolve) => setTimeout(resolve, ms));
 	}
 
-	get navHome() { return '~Home'; }
-	get navWatchlist() { return '~Watchlist'; }
-	get navMyTickets() { return '~My Tickets'; }
-	get navAccount() { return '~Account'; }
+	get navHome() { return $('~Home'); }
+	get navWatchlist() { return $('~Watchlist'); }
+	get navMyTickets() { return $('~My Tickets'); }
+	get navAccount() { return $('~Account'); }
 
 	get searchBar() { return $('android.widget.EditText'); }
 
