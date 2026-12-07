@@ -10,19 +10,6 @@ env:
   JAVA_DISTRIBUTION: 'temurin'
   MAVEN_CACHE: maven
 
-  # ANDROID_PROFILE: Pixel 10
-  # ANDROID_TARGET: google_apis
-  # ANDROID_API_LEVEL: 28
-  # ANDROID_ARCH: x86_64
-
-  # ARTIFACT_NAME_REMOTE: allure-results-android-remote
-  # ARTIFACT_NAME_CLOUD: allure-results-android-cloud
-  # GH_PAGES_URL: https://clark-ewerton.github.io/mobile-test-automation-lab
-
-# defaults:
-  # run:
-    # shell: bash
-
 permissions:
   actions: read
   id-token: write
@@ -54,7 +41,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22' # AWS default Appium template says 22 so we do it here I guess as well
+          node-version: '22'
 
       - name: Install dependencies & bundle
         run: |
@@ -62,7 +49,7 @@ jobs:
           npm run zip
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6 # More information on this action can be found below in the 'AWS Credentials' section
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::906915241638:role/PublicAppiumTicketmasterRepo
           aws-region: us-west-2
@@ -104,16 +91,13 @@ jobs:
           echo "AWS Device Farm artifact folder: ${ARTIFACT_DIR:-<unset>}"
 
           # The raw DevTools traces (one per test, saved as <uuid>-attachment.zip) are
-          # written by the devtools service (mode: 'trace') while the AWS Device Farm
-          # execution runs, and are surfaced through the allure reporter into the
-          # allure-results folder. AWS hands the resulting output back to the runner
-          # inside (nested) customer artifact archives, e.g.
+          # written by the devtools service (mode: 'trace') during the AWS Device Farm
+          # run and surface through the allure reporter into the allure-results folder.
+          # AWS hands the resulting output back to the runner inside nested customer
+          # artifact archives, e.g.
           #   <artifact-folder>/Google Pixel 10/Tests Suite/Tests/00004-Customer-Artifacts.zip
-          # which itself contains the Host_Machine_Files/.../allure-results/<uuid>-attachment.zip
-          # tree. Unzip any nested archives and stage every discovered allure-results
-          # file (trace zips + allure result jsons) into ./allure-results (preserving
-          # file names) before adding per-test trace links, generating the Allure
-          # report and uploading the traces to Pages.
+          # Unzip any nested archives and stage every discovered allure-results file
+          # before adding per-test trace links and generating the Allure report.
 
           rm -rf ./allure-results
           mkdir -p ./allure-results
@@ -162,11 +146,6 @@ jobs:
         if: always() # This ensures the traces are deployed even if the Test Run Fails
         uses: actions/upload-pages-artifact@v3
         with:
-          # The raw DevTools traces (<uuid>-attachment.zip per test) are staged into
-          # ./allure-results and the Allure report is generated into ./allure-report;
-          # upload the combined content so the raw trace files sit at the Pages site
-          # root (replayable via https://trace.webdriver.io/?trace=<github pages trace
-          # url>) and the Allure report lives in /report/
           path: /tmp/opencode/pages-content
           if-no-files-found: warn
 

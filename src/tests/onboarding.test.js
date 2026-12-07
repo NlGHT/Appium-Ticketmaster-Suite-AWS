@@ -35,14 +35,9 @@ describe('Onboarding', () => {
 	});
 
 	it('should continue the first run onboarding flow through the rest of the onboarding pages until the home screen is reached', async () => {
-		// Skipping is how the first run flow is walked: the final call to action
-		// is skipped into the add favorites step, and the add favorites step is
-		// skipped into the notification prompt.
 		await OnboardingPage.skipToAddFavorites();
 		await OnboardingPage.completeOnboardingToHome();
 
-		// Only once the home screen has been reached is onboarding considered
-		// successful and completed - the home specs can now take over.
 		const HomePage = require('../pages/HomePage');
 		await HomePage.expectHomeScreen();
 	});

@@ -6,9 +6,6 @@ describe('Home', () => {
 	beforeEach(async () => {
 		await driver.activateApp('com.ticketmaster.mobile.android.na');
 
-		// The first run onboarding flow can render again on app relaunch, so the
-		// home specs make sure the flow has been walked through before asserting
-		// on the personalized home screen.
 		await OnboardingPage.ensureAtHomeScreen();
 	});
 
@@ -25,8 +22,6 @@ describe('Home', () => {
 	it('should open the first trending event of the personalized home screen', async () => {
 		await HomePage.expectHomeScreen();
 
-		// The tap hands the app from the personalized home screen into the event
-		// details flow that the first trending event leads to.
 		await HomePage.openFirstTrendingEvent();
 
 		await HomePage.expectEventScreen();
