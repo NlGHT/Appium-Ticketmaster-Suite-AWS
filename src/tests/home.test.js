@@ -1,5 +1,6 @@
 const HomePage = require('../pages/HomePage');
 const OnboardingPage = require('../pages/OnboardingPage');
+const allureReporter = require('@wdio/allure-reporter').default;
 
 describe('Home', () => {
 
@@ -14,12 +15,14 @@ describe('Home', () => {
 	});
 
 	it('should render the personalized home screen with location, search and event content', async () => {
+		await allureReporter.addSeverity('normal');
 		await HomePage.expectHomeScreen();
 
 		await expect(HomePage.locationText).toBeDisplayed();
 	});
 
 	it('should open the first trending event of the personalized home screen', async () => {
+		await allureReporter.addSeverity('normal');
 		await HomePage.expectHomeScreen();
 
 		await HomePage.openFirstTrendingEvent();
