@@ -20,7 +20,8 @@
     "wdio": "wdio run ./wdio.conf.js",
     "show-report": "npx allure serve allure-results",
     "show-trace": "show-trace allure-results",
-    "add-trace-links": "node scripts/add-trace-links.mjs"
+    "add-trace-links": "node scripts/add-trace-links.mjs",
+	"clean": "rm -rf allure-results allure-report test-results"
   },
   "devDependencies": {
     "@wdio/devtools-service": "^11.3.0",
